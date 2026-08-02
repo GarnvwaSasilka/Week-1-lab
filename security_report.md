@@ -1,0 +1,11 @@
+Weekend Recon: Node Base Image
+Scanning the node:18-alpine base image with Trivy identified 50 total vulnerabilities (2 Critical, 15 High, 14 Medium, 19 Low). The two most urgent findings were both in the libcrypto3 (OpenSSL) library:
+1. CVE-2026-31789 (CRITICAL) — Heap buffer overflow
+This is a memory-handling bug in OpenSSL triggered when the system processes a specially crafted, oversized X.509 certificate (the type of certificate used in HTTPS/TLS connections) on 32-bit systems. An attacker could exploit this by presenting a malicious certificate to the server, potentially corrupting memory and, in the worst case, executing arbitrary code on the system.
+2. CVE-2025-15467 (HIGH) — Remote Code Execution / Denial of Service
+This vulnerability occurs during OpenSSL's initialization process when handling oversized input. An attacker could exploit it remotely to either crash the service (Denial of Service) or, more severely, execute their own code on the server.
+Why this matters for the Medusa deployment: Both vulnerabilities live in the cryptographic library used for secure connections — exactly what an e-commerce backend relies on for payment and customer data security. Both have fixes available (OpenSSL 3.3.7-r0 and 3.3.6-r0), so upgrading the base image before deployment would resolve them.
+AI Prompt Journal
+Prompt Used: I am preparing to deploy an e-commerce backend on the node:18-alpine Docker image. Analyze these Trivy scan results. Identify the top 2 vulnerabilities (CVEs) I need to be aware of, and explain in simple terms how an attacker might exploit them.
+AI Response: Identified CVE-2026-31789 (Critical, OpenSSL heap buffer overflow) and CVE-2025-15467 (High, OpenSSL RCE/DoS) as the top two vulnerabilities based on severity ranking, both in the libcrypto3 library used for secure connections.
+My Verification: Successfully pulled the node:18-alpine image, ran a Trivy scan, and identified 50 baseline vulnerabilities across the image, including 2 Critical and 15 High severity findings.
